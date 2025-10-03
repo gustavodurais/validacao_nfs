@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Conferência de NFS-e</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-file-invoice-dollar me-2"></i>
+                Sistema de Conferência NFS-e
+            </a>
+            <!-- Botão para abrir a sidebar -->
+            <button class="btn btn-outline-light ms-auto" id="sidebarToggle">
+                <i class="fas fa-info-circle me-1"></i>Instruções
+            </button>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h5><i class="fas fa-info-circle me-2"></i>Informações do Sistema</h5>
+            <button class="btn btn-close btn-close-white" id="sidebarClose"></button>
+        </div>
+        <div class="sidebar-content">
+            <div class="instructions">
+                <h6><i class="fas fa-info-circle me-2"></i>Instruções de Uso</h6>
+                <p>1. Faça upload dos XMLs/PDFs das prefeituras e da planilha de controle</p>
+                <p>2. Configure o mapeamento das colunas da planilha</p>
+                <p>3. Configure as tags para cada campo conforme os formatos de XML que você possui</p>
+                <p>4. Clique em "Processar Comparação" para analisar os arquivos</p>
+                <p>5. Use "Aplicar Configurações" para salvar suas configurações</p>
+            </div>
+
+            <div class="date-format-info">
+                <h6><i class="fas fa-calendar-alt me-2"></i>Formato de Datas</h6>
+                <p>O sistema normaliza automaticamente diferentes formatos de data para comparação:</p>
+                <ul>
+                    <li><strong>XML:</strong> aaaa-mm-ddThh:mm:ss → <strong>Normalizado para:</strong> aaaa-mm-dd</li>
+                    <li><strong>Planilha:</strong> aaaa-mm-dd (mantido)</li>
+                    <li><strong>PDF:</strong> dd/mm/aaaa → <strong>Normalizado para:</strong> aaaa-mm-dd</li>
+                </ul>
+            </div>
+
+            <div class="number-format-info">
+                <h6><i class="fas fa-calculator me-2"></i>Formato de Números e Valores</h6>
+                <p>O sistema trata automaticamente diferentes formatos de números e valores:</p>
+                <ul>
+                    <li><strong>Valores monetários:</strong> 1.090,15 → <strong>Normalizado para:</strong> 1090.15</li>
+                    <li><strong>Números de nota:</strong> 202500001576 → <strong>Normalizado para:</strong> 1576</li>
+                    <li><strong>CNPJ/CPF:</strong> 02.457.533/0001-22 → <strong>Normalizado para:</strong>
+                        02457533000122</li>
+                </ul>
+            </div>
+
+            <div class="joinville-pattern">
+                <h6><i class="fas fa-city me-2"></i>Padrão Joinville</h6>
+                <p>Para notas fiscais de Joinville, o sistema utiliza métodos específicos de extração:</p>
+                <ul>
+                    <li><strong>Número da nota:</strong> Extrai de padrões como "00000537310 / A1"</li>
+                    <li><strong>Data de emissão:</strong> Detecta padrões específicos</li>
+                    <li><strong>CNPJ do tomador:</strong> Extrai após "Nome:" e antes de "CPF/CNPJ:"</li>
+                    <li><strong>Valor líquido:</strong> Detecta após "Valor líquido da NFS-e"</li>
+                </ul>
+            </div>
+
+            <div class="municipio-pattern">
+                <h6><i class="fas fa-map-marker-alt me-2"></i>Padrões por Município</h6>
+                <p>O sistema inclui detecção específica para diferentes municípios:</p>
+                <ul>
+                    <li><strong>Barueri:</strong> Valor líquido após "VALOR TOTAL DA NOTA"</li>
+                    <li><strong>Curitiba:</strong> Valor líquido após "VALOR TOTAL DO SERVIÇO:"</li>
+                    <li><strong>Joinville:</strong> Padrões específicos</li>
+                </ul>
+            </div>
+
+            <div class="impostos-section">
+                <h6><i class="fas fa-receipt me-2"></i>Conferência de Impostos</h6>
+                <p>O sistema compara automaticamente os valores de retenção de impostos:</p>
+                <ul>
+                    <li>INSS, PIS, COFINS, CSLL, ISS, IR</li>
+                </ul>
+            </div>
+
+            <div class="export-section">
+                <h6><i class="fas fa-file-export me-2"></i>Exportação</h6>
+                <p>Após o processamento, você pode exportar os resultados:</p>
+                <ul>
+                    <li><strong>Exportar para Excel:</strong> Gera arquivo XLSX</li>
+                    <li><strong>Exportar para CSV:</strong> Gera arquivo CSV</li>
+                </ul>
+            </div>
+
+            <div class="mei-warning">
+                <h6><i class="fas fa-exclamation-circle me-2"></i>Notas Fiscais de MEI</h6>
+                <p>Para notas fiscais de Microempreendedor Individual (MEI), o sistema utiliza métodos específicos.</p>
+            </div>
+
+            <div class="pdf-warning">
+                <h6><i class="fas fa-exclamation-triangle me-2"></i>Atenção: PDFs</h6>
+                <p>Para PDFs textuais, o sistema tentará extrair informações usando padrões de texto.</p>
+                <p>Esta funcionalidade é experimental.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay para fechar a sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="container text-center">
+            <h1 class="display-4">Conferência de Notas Fiscais de Serviço</h1>
+            <p class="lead">Compare automaticamente notas de várias prefeituras com sua planilha</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Upload Section -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-cloud-upload-alt me-2"></i>Upload de Arquivos
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="upload-area">
+                                    <div class="upload-icon">
+                                        <i class="fas fa-file-code"></i>
+                                        <i class="fas fa-file-pdf ms-2"></i>
+                                    </div>
+                                    <h5>XMLs/PDFs das Prefeituras</h5>
+                                    <p class="text-muted">Faça upload de múltiplos arquivos XML ou PDF</p>
+                                    <input type="file" class="form-control" id="prefeituraFiles" multiple
+                                        accept=".xml,.pdf">
+                                    <div class="mt-3" id="prefeituraFileList"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="upload-area">
+                                    <div class="upload-icon">
+                                        <i class="fas fa-file-excel"></i>
+                                    </div>
+                                    <h5>Planilha de Controle</h5>
+                                    <p class="text-muted">Faça upload de CSV ou Excel</p>
+                                    <input type="file" class="form-control" id="planilhaFile" accept=".csv,.xlsx,.xls">
+                                    <div class="mt-3" id="planilhaFileInfo"></div>
+
+                                    <!-- Botão para configurar mapeamento de colunas -->
+                                    <div class="mt-3" id="columnMappingSection" style="display: none;">
+                                        <button class="btn btn-outline-primary btn-sm" id="configureColumnsBtn">
+                                            <i class="fas fa-cog me-1"></i>Configurar Mapeamento de Colunas
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-3">
+                            <button class="btn btn-primary btn-lg" id="processButton">
+                                <i class="fas fa-cogs me-2"></i>Processar Comparação
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-clipboard-list me-2"></i>Resultados da Comparação
+                        </div>
+                        <div>
+                            <button class="btn btn-success btn-sm" id="exportExcelBtn" style="display: none;">
+                                <i class="fas fa-file-excel me-1"></i>Exportar Excel
+                            </button>
+                            <button class="btn btn-info btn-sm ms-2" id="exportCsvBtn" style="display: none;">
+                                <i class="fas fa-file-csv me-1"></i>Exportar CSV
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5>Itens Conferidos</h5>
+                            <span class="badge bg-primary" id="resultsCount">0 notas</span>
+                        </div>
+
+                        <!-- Filtros -->
+                        <div class="filter-buttons">
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-outline-primary active" data-filter="all">
+                                    <i class="fas fa-list me-1"></i>Todas as Notas
+                                </button>
+                                <button type="button" class="btn btn-outline-primary" data-filter="prefeitura">
+                                    <i class="fas fa-file-pdf me-1"></i>Apenas PDF/XML
+                                </button>
+                                <button type="button" class="btn btn-outline-primary" data-filter="planilha">
+                                    <i class="fas fa-file-excel me-1"></i>Apenas Planilha
+                                </button>
+                            </div>
+                            <div class="btn-group ms-2" role="group">
+                                <button type="button" class="btn btn-outline-secondary" data-filter="match">
+                                    <i class="fas fa-check-circle me-1"></i>Correspondências
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" data-filter="mismatch">
+                                    <i class="fas fa-exclamation-circle me-1"></i>Divergências
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" data-filter="missing">
+                                    <i class="fas fa-question-circle me-1"></i>Faltantes
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="progress mb-3">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"
+                                style="width: 0%" id="progressBar"></div>
+                        </div>
+
+                        <div class="alert alert-info" id="processingAlert" style="display: none;">
+                            <i class="fas fa-info-circle me-2"></i>Processando arquivos, aguarde...
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="resultsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Status</th>
+                                        <th>Número</th>
+                                        <th>Prestador (CNPJ)</th>
+                                        <th>Valor</th>
+                                        <th>Data</th>
+                                        <th>Filial</th>
+                                        <th>Tipo</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultsContainer">
+                                    <!-- Results will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="noResults" class="text-center my-4">
+                            <i class="fas fa-file-invoice-dollar text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">Os resultados da comparação aparecerão aqui após o processamento.
+                            </p>
+                        </div>
+
+                        <div class="detail-view" id="detailView" style="display: none;">
+                            <h5>Detalhes da Nota Fiscal <span id="detailNumber"></span></h5>
+                            <div class="detail-row">
+                                <div class="detail-label">Status:</div>
+                                <div class="detail-value" id="detailStatus"></div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Prestador (CNPJ):</div>
+                                <div class="detail-value" id="detailPrestador"></div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Valor Líquido:</div>
+                                <div class="detail-value" id="detailValor"></div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Data de Emissão (Original):</div>
+                                <div class="detail-value" id="detailDataOriginal"></div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Data de Emissão (Normalizada):</div>
+                                <div class="detail-value" id="detailDataNormalized"></div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Data de Entrada (Planilha):</div>
+                                <div class="detail-value" id="detailDataEntrada"></div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Código de Verificação:</div>
+                                <div class="detail-value" id="detailCodigoVerificacao"></div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Filial:</div>
+                                <div class="detail-value" id="detailFilial"></div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Tipo de Arquivo:</div>
+                                <div class="detail-value" id="detailTipoArquivo"></div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Método de Extração:</div>
+                                <div class="detail-value" id="detailExtractionMethod"></div>
+                            </div>
+
+                            <!-- Seção de Impostos -->
+                            <div class="detail-row">
+                                <div class="detail-label">Retenção de Impostos:</div>
+                                <div class="detail-value" id="detailImpostos">
+                                    <div class="imposto-row">
+                                        <div class="imposto-label">INSS:</div>
+                                        <div class="imposto-value" id="impostoINSS"></div>
+                                        <div class="imposto-difference" id="impostoINSSDiff"></div>
+                                    </div>
+                                    <div class="imposto-row">
+                                        <div class="imposto-label">PIS:</div>
+                                        <div class="imposto-value" id="impostoPIS"></div>
+                                        <div class="imposto-difference" id="impostoPISDiff"></div>
+                                    </div>
+                                    <div class="imposto-row">
+                                        <div class="imposto-label">COFINS:</div>
+                                        <div class="imposto-value" id="impostoCOFINS"></div>
+                                        <div class="imposto-difference" id="impostoCOFINSDiff"></div>
+                                    </div>
+                                    <div class="imposto-row">
+                                        <div class="imposto-label">CSLL:</div>
+                                        <div class="imposto-value" id="impostoCSLL"></div>
+                                        <div class="imposto-difference" id="impostoCSLLDiff"></div>
+                                    </div>
+                                    <div class="imposto-row">
+                                        <div class="imposto-label">ISS:</div>
+                                        <div class="imposto-value" id="impostoISS"></div>
+                                        <div class="imposto-difference" id="impostoISSDiff"></div>
+                                    </div>
+                                    <div class="imposto-row">
+                                        <div class="imposto-label">IR:</div>
+                                        <div class="imposto-value" id="impostoIR"></div>
+                                        <div class="imposto-difference" id="impostoIRDiff"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="detail-row">
+                                <div class="detail-label">Município:</div>
+                                <div class="detail-value" id="detailMunicipio"></div>
+                            </div>
+
+                            <div class="detail-row" id="detailDiscrepanciesRow" style="display: none;">
+                                <div class="detail-label">Divergências:</div>
+                                <div class="detail-value" id="detailDiscrepancies"></div>
+                            </div>
+                            <div class="debug-panel">
+                                <h6 class="debug-title" onclick="toggleDebug()">
+                                    <i class="fas fa-bug me-1"></i>Debug Info (Clique para expandir)
+                                </h6>
+                                <div class="debug-content" id="debugContent">
+                                    <pre id="debugText"></pre>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" id="closeDetail">
+                                <i class="fas fa-times me-1"></i>Fechar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- Config Panel -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-sliders-h me-2"></i>Configurações
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Tags para Número da NFS-e</label>
+                            <div id="numeroTagsContainer" class="config-tags">
+                                <!-- Tags will be populated by JavaScript -->
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" id="addNumeroTag">
+                                <i class="fas fa-plus me-1"></i>Adicionar Tag
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tags para CNPJ do Prestador</label>
+                            <div id="cnpjTagsContainer" class="config-tags">
+                                <!-- Tags will be populated by JavaScript -->
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" id="addCnpjTag">
+                                <i class="fas fa-plus me-1"></i>Adicionar Tag
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tags para Valor Líquido</label>
+                            <div id="valorTagsContainer" class="config-tags">
+                                <!-- Tags will be populated by JavaScript -->
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" id="addValorTag">
+                                <i class="fas fa-plus me-1"></i>Adicionar Tag
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tags para Data de Emissão</label>
+                            <div id="dataTagsContainer" class="config-tags">
+                                <!-- Tags will be populated by JavaScript -->
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" id="addDataTag">
+                                <i class="fas fa-plus me-1"></i>Adicionar Tag
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tags para Código de Verificação</label>
+                            <div id="codigoTagsContainer" class="config-tags">
+                                <!-- Tags will be populated by JavaScript -->
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" id="addCodigoTag">
+                                <i class="fas fa-plus me-1"></i>Adicionar Tag
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tags para CNPJ do Tomador</label>
+                            <div id="tomadorTagsContainer" class="config-tags">
+                                <!-- Tags will be populated by JavaScript -->
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" id="addTomadorTag">
+                                <i class="fas fa-plus me-1"></i>Adicionar Tag
+                            </button>
+                        </div>
+
+                        <!-- Tags para Impostos -->
+                        <div class="mb-3">
+                            <label class="form-label">Tags para INSS</label>
+                            <div id="inssTagsContainer" class="config-tags">
+                                <!-- Tags will be populated by JavaScript -->
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" id="addInssTag">
+                                <i class="fas fa-plus me-1"></i>Adicionar Tag
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tags para PIS</label>
+                            <div id="pisTagsContainer" class="config-tags">
+                                <!-- Tags will be populated by JavaScript -->
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" id="addPisTag">
+                                <i class="fas fa-plus me-1"></i>Adicionar Tag
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tags para COFINS</label>
+                            <div id="cofinsTagsContainer" class="config-tags">
+                                <!-- Tags will be populated by JavaScript -->
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" id="addCofinsTag">
+                                <i class="fas fa-plus me-1"></i>Adicionar Tag
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tags para CSLL</label>
+                            <div id="csllTagsContainer" class="config-tags">
+                                <!-- Tags will be populated by JavaScript -->
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" id="addCsllTag">
+                                <i class="fas fa-plus me-1"></i>Adicionar Tag
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tags para ISS</label>
+                            <div id="issTagsContainer" class="config-tags">
+                                <!-- Tags will be populated by JavaScript -->
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" id="addIssTag">
+                                <i class="fas fa-plus me-1"></i>Adicionar Tag
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tags para IR</label>
+                            <div id="irTagsContainer" class="config-tags">
+                                <!-- Tags will be populated by JavaScript -->
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" id="addIrTag">
+                                <i class="fas fa-plus me-1"></i>Adicionar Tag
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tolerância de valores (R$)</label>
+                            <input type="number" class="form-control" id="toleranceValue" value="0.10" step="0.01"
+                                min="0">
+                            <div class="form-text">Valor máximo de diferença para considerar como correspondência</div>
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="debugMode">
+                            <label class="form-check-label" for="debugMode">Modo Debug</label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button class="btn btn-primary" id="applyConfig">
+                                <i class="fas fa-check me-2"></i>Aplicar Configurações
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Panel -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar me-2"></i>Estatísticas
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="dashboard-number text-success" id="statsMatch">0</div>
+                                <div class="dashboard-label">Correspondências</div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="dashboard-number text-danger" id="statsMismatch">0</div>
+                                <div class="dashboard-label">Divergências</div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="dashboard-number text-warning" id="statsMissing">0</div>
+                                <div class="dashboard-label">Faltantes</div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="dashboard-number text-info" id="statsTotal">0</div>
+                                <div class="dashboard-label">Total de Notas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Mapeamento de Colunas -->
+    <div class="modal fade" id="columnMappingModal" tabindex="-1" aria-labelledby="columnMappingModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="columnMappingModalLabel">Mapeamento de Colunas da Planilha</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Selecione qual coluna da sua planilha corresponde a cada campo necessário para a comparação:</p>
+
+                    <div class="form-group">
+                        <label for="numeroColumn">Coluna do Número da NFS-e:</label>
+                        <select class="form-control" id="numeroColumn">
+                            <option value="">Selecione a coluna</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cnpjColumn">Coluna do CNPJ do Prestador:</label>
+                        <select class="form-control" id="cnpjColumn">
+                            <option value="">Selecione a coluna</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="valorColumn">Coluna do Valor Líquido:</label>
+                        <select class="form-control" id="valorColumn">
+                            <option value="">Selecione a coluna</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dataColumn">Coluna da Data de Emissão:</label>
+                        <select class="form-control" id="dataColumn">
+                            <option value="">Selecione a coluna</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dataEntradaColumn">Coluna da Data de Entrada (Lançamento):</label>
+                        <select class="form-control" id="dataEntradaColumn">
+                            <option value="">Selecione a coluna</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="codigoColumn">Coluna do Código de Verificação:</label>
+                        <select class="form-control" id="codigoColumn">
+                            <option value="">Selecione a coluna</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="filialColumn">Coluna da Filial:</label>
+                        <select class="form-control" id="filialColumn">
+                            <option value="">Selecione a coluna</option>
+                        </select>
+                    </div>
+
+                    <!-- Colunas para Impostos -->
+                    <div class="form-group">
+                        <label for="inssColumn">Coluna do INSS:</label>
+                        <select class="form-control" id="inssColumn">
+                            <option value="">Selecione a coluna</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pisColumn">Coluna do PIS:</label>
+                        <select class="form-control" id="pisColumn">
+                            <option value="">Selecione a coluna</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cofinsColumn">Coluna do COFINS:</label>
+                        <select class="form-control" id="cofinsColumn">
+                            <option value="">Selecione a coluna</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="csllColumn">Coluna do CSLL:</label>
+                        <select class="form-control" id="csllColumn">
+                            <option value="">Selecione a coluna</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="issColumn">Coluna do ISS:</label>
+                        <select class="form-control" id="issColumn">
+                            <option value="">Selecione a coluna</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="irColumn">Coluna do IR:</label>
+                        <select class="form-control" id="irColumn">
+                            <option value="">Selecione a coluna</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="saveColumnMapping">Salvar Mapeamento</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center mt-5">
+        <div class="container">
+            <p>Sistema de Conferência de NFS-e &copy; 2025 - Área Fiscal Tributária - Desenvolvido por Gustavo</p>
+        </div>
+    </footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.12.313/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.0/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
