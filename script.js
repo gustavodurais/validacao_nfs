@@ -9,6 +9,76 @@
         // CNPJs de tomador que devem ser ignorados
         const TOMADOR_CNPJS = ['02457533000122', '02457533000203'];
 
+        // === MODIFICADO: Padrões prioritários para Código de Verificação (mais específicos) ===
+        const codigoVerificacaoPriorityPatterns = [
+            { regex: /C[óo]digo de Verifica[çc][aã]o da NFS-e?[\s:]*([A-Z0-9.-]{5,})(?:\s|$)/i, key: 'codigoVerificacao', method: 'Padrão Código de Verificação da NFS-e' },
+            { regex: /C[óo]digo de Verifica[çc][aã]o da NFS[\s:]*([A-Z0-9.-]{5,})(?:\s|$)/i, key: 'codigoVerificacao', method: 'Padrão Código de Verificação da NFS' },
+            { regex: /C[óo]digo de Verifica[çc][aã]o[\s:]*([A-Z0-9.-]{5,})(?:\s|$)/i, key: 'codigoVerificacao', method: 'Padrão Código de Verificação' },
+            { regex: /C[óo]digo de Autenticidade[\s:]*([A-Z0-9.-]{5,})(?:\s|$)/i, key: 'codigoVerificacao', method: 'Padrão Código de Autenticidade' },
+            { regex: /C[óo]digo Autenticidade[\s:]*([A-Z0-9.-]{5,})(?:\s|$)/i, key: 'codigoVerificacao', method: 'Padrão Código Autenticidade' },
+            { regex: /Verifica[çc][aã]o[\s:]*([A-Z0-9.-]{5,})(?:\s|$)/i, key: 'codigoVerificacao', method: 'Padrão Verificação' },
+            { regex: /CV[\s:]*([A-Z0-9.-]{5,})(?:\s|$)/i, key: 'codigoVerificacao', method: 'Padrão CV' },
+            { regex: /Autenticidade[\s:]*([A-Z0-9.-]{5,})(?:\s|$)/i, key: 'codigoVerificacao', method: 'Padrão Autenticidade' }
+        ];
+
+        // === MODIFICADO: Padrões para Chave de Acesso (secundários) - já tem 44 dígitos fixos ===
+        const chaveAcessoPatterns = [
+            { regex: /Chave de Acesso da NFS-e[\s:]*([0-9]{44})/i, key: 'codigoVerificacao', method: 'Padrão Chave de Acesso da NFS-e' },
+            { regex: /Chave de Acesso da NFS[\s:]*([0-9]{44})/i, key: 'codigoVerificacao', method: 'Padrão Chave de Acesso da NFS' },
+            { regex: /Chave de Acesso[\s:]*([0-9]{44})/i, key: 'codigoVerificacao', method: 'Padrão Chave de Acesso' }
+        ];
+
+        // === MODIFICADO: Função para validar código de verificação com lista de exceções ===
+        function isValidCodigoVerificacao(codigo) {
+            if (!codigo) return false;
+            
+            // Remove espaços em branco
+            const cleaned = codigo.trim();
+            
+            // Deve ter pelo menos 5 caracteres
+            if (cleaned.length < 5) return false;
+            
+            // Deve conter apenas letras, números, pontos ou hífens
+            if (!/^[A-Z0-9.-]+$/i.test(cleaned)) return false;
+            
+            // Lista de palavras a serem ignoradas (exceções)
+            const palavrasIgnoradas = [
+                'desta', 'esta', 'essa', 'aquele', 'aquela', 'disso', 'disto',
+                'autenticidade', 'verificada', 'verificação', 'portal', 'nacional',
+                'leitura', 'codigo', 'consulta', 'pela', 'pelo'
+            ];
+            
+            // Se o código for uma palavra a ser ignorada, retorna falso
+            if (palavrasIgnoradas.includes(cleaned.toLowerCase())) {
+                return false;
+            }
+            
+            return true;
+        }
+
+        // === NOVO: Função para tratamento específico de NFS-e MEI ===
+        function processarNFSEmei(text, result, debugInfo) {
+            // Verifica se é uma NFS-e MEI pelo texto característico
+            const isMEI = text.includes('Microempreendedor Individual') || 
+                        text.includes('MEI') ||
+                        text.includes('autenticidade desta NFS-e pode ser verificada');
+            
+            if (isMEI) {
+                debugInfo.push('Detectada NFS-e de Microempreendedor Individual (MEI)');
+                
+                // Padrão específico para chave de acesso de MEI (44 dígitos)
+                const chaveAcessoMEI = text.match(/chave de acesso[\s:]*([0-9]{44})/i);
+                if (chaveAcessoMEI && chaveAcessoMEI[1]) {
+                    result.codigoVerificacao = chaveAcessoMEI[1].trim();
+                    result.method = 'Padrão MEI - Chave de Acesso';
+                    debugInfo.push(`Chave de Acesso MEI encontrada: ${chaveAcessoMEI[1].trim()}`);
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+
         // Função para determinar a filial baseada no CNPJ do tomador - MELHORADA
         function determinarFilial(cnpjTomador, cnpjPrestador, fileName) {
             // Primeiro, tentar pelo CNPJ do tomador
@@ -786,9 +856,35 @@
                             let cnpjPrestador = findXmlValue(xmlDoc, tagConfig.cnpj);
                             const valorLiquido = findXmlValue(xmlDoc, tagConfig.valor);
                             const dataEmissao = findXmlValue(xmlDoc, tagConfig.data);
-                            const codigoVerificacao = findXmlValue(xmlDoc, tagConfig.codigo);
-                            const cnpjTomador = findXmlValue(xmlDoc, tagConfig.tomador);
+                            // === MODIFICADO: Nova lógica de prioridade para XML com validação ===
+                            // Buscar primeiro por tags de Código de Verificação, depois por Chave de Acesso
+                            let codigoVerificacao = null;
 
+                            // Tags prioritárias para Código de Verificação
+                            const codigoPriorityTags = tagConfig.codigo.filter(tag => 
+                                !tag.toLowerCase().includes('chave de acesso')
+                            );
+
+                            // Tags para Chave de Acesso (secundárias)
+                            const chaveAcessoTags = tagConfig.codigo.filter(tag => 
+                                tag.toLowerCase().includes('chave de acesso')
+                            );
+
+                            // Primeiro busca pelas tags prioritárias
+                            codigoVerificacao = findXmlValue(xmlDoc, codigoPriorityTags);
+                            
+                            // Valida o código encontrado
+                            if (codigoVerificacao && !isValidCodigoVerificacao(codigoVerificacao)) {
+                                codigoVerificacao = null;
+                            }
+
+                            // Se não encontrou, busca pelas tags de Chave de Acesso
+                            if (!codigoVerificacao) {
+                                const chaveAcesso = findXmlValue(xmlDoc, chaveAcessoTags);
+                                if (chaveAcesso && isValidCodigoVerificacao(chaveAcesso)) {
+                                    codigoVerificacao = chaveAcesso;
+                                }
+                            }
                             // VERIFICAR FILIAL PELOS CNPJs NO TEXTO COMPLETO DO XML - CORREÇÃO PRINCIPAL
                             let filial = '???';
 
@@ -1041,15 +1137,49 @@
                     { regex: /([0-9]{2}\/[0-9]{2}\/[0-9]{4})/g, key: 'dataEmissao', method: 'Padrão Genérico Data' }
                 ];
 
-                // Aplicar todos os padrões (exceto os específicos que já foram aplicados)
-                const allPatterns = [
-                    ...codigoPatterns,
+                  // === NOVO: Verificação específica para NFS-e MEI ===
+                const isMEIProcessed = processarNFSEmei(text, result, debugInfo);
+                if (isMEIProcessed) {
+                    // Se processou como MEI, pula a lógica normal de código de verificação
+                } else {
+                    // Continua com a lógica normal...
+
+                    // === MODIFICADO: Nova lógica de prioridade para Código de Verificação com validação ===
+                    // PRIMEIRO: Buscar por Código de Verificação (padrões prioritários)
+                    let codigoVerificacaoEncontrado = false;
+                    for (const pattern of codigoVerificacaoPriorityPatterns) {
+                        const match = text.match(pattern.regex);
+                        if (match && match[1] && isValidCodigoVerificacao(match[1])) {
+                            result.codigoVerificacao = match[1].trim();
+                            result.method = pattern.method;
+                            debugInfo.push(`Código de Verificação (prioritário) encontrado via ${pattern.method}: ${match[1].trim()}`);
+                            codigoVerificacaoEncontrado = true;
+                            break; // Para no primeiro padrão prioritário encontrado
+                        }
+                    }
+
+                    // SEGUNDO: Se não encontrou Código de Verificação, buscar por Chave de Acesso
+                    if (!codigoVerificacaoEncontrado) {
+                        for (const pattern of chaveAcessoPatterns) {
+                            const match = text.match(pattern.regex);
+                            if (match && match[1] && isValidCodigoVerificacao(match[1])) {
+                                result.codigoVerificacao = match[1].trim();
+                                result.method = pattern.method;
+                                debugInfo.push(`Chave de Acesso (secundária) encontrada via ${pattern.method}: ${match[1].trim()}`);
+                                break; // Para no primeiro padrão de chave de acesso encontrado
+                            }
+                        }
+                    }
+                }
+
+                // TERCEIRO: Aplicar outros padrões (CNPJ, valor, data)
+                const outrosPatterns = [
                     ...cnpjPatterns,
                     ...valorPatterns,
                     ...dataPatterns
                 ];
 
-                for (const pattern of allPatterns) {
+                for (const pattern of outrosPatterns) {
                     const match = text.match(pattern.regex);
                     if (match && match[1] && !result[pattern.key]) {
                         result[pattern.key] = match[1].trim();
