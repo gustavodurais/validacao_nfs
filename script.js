@@ -1,4 +1,4 @@
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.12.313/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.12.313/pdf.worker.min.js';
 
         // Função global para toggle debug
         function toggleDebug() {
@@ -79,6 +79,116 @@
             return false;
         }
 
+        // === NOVA FUNÇÃO: Extrair CNPJs únicos no formato específico para Ji-Paraná ===
+        function extractUniqueCnpjsFromText(text) {
+            const cnpjRegex = /\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/g;
+            const cnpjs = text.match(cnpjRegex) || [];
+            
+            // Remover duplicatas mantendo a ordem
+            const uniqueCnpjs = [];
+            cnpjs.forEach(cnpj => {
+                if (!uniqueCnpjs.includes(cnpj)) {
+                    uniqueCnpjs.push(cnpj);
+                }
+            });
+            
+            return uniqueCnpjs;
+        }
+
+        // === NOVA FUNÇÃO: Processamento específico para Ji-Paraná ===
+        function processarJiparana(text, result, debugInfo) {
+            // Verificar se é Ji-Paraná pelo texto ou nome do arquivo
+            const isJiparana = text.includes('Ji-Paraná') || 
+                              text.includes('JI-PARANÁ') || 
+                              text.includes('JIPARANA') ||
+                              (result.fileName && result.fileName.toLowerCase().includes('ji-paraná'));
+            
+            if (isJiparana) {
+                debugInfo.push('Detectado município de Ji-Paraná - aplicando lógica específica para CNPJs');
+                
+                // Extrair CNPJs únicos no formato específico
+                const uniqueCnpjs = extractUniqueCnpjsFromText(text);
+                debugInfo.push(`CNPJs encontrados no formato XX.XXX.XXX/XXXX-XX: ${uniqueCnpjs.join(', ')}`);
+                
+                if (uniqueCnpjs.length >= 2) {
+                    // Identificar tomador e prestador
+                    let tomadorCnpj = null;
+                    let prestadorCnpj = null;
+                    
+                    for (const cnpj of uniqueCnpjs) {
+                        const cnpjNormalized = normalizeCnpjCpf(cnpj);
+                        
+                        if (cnpjNormalized === '02457533000122' || cnpjNormalized === '02457533000203') {
+                            tomadorCnpj = cnpj;
+                        } else {
+                            prestadorCnpj = cnpj;
+                        }
+                    }
+                    
+                    // Se encontrou ambos, atribuir
+                    if (tomadorCnpj && prestadorCnpj) {
+                        result.cnpjTomador = tomadorCnpj;
+                        result.cnpjPrestador = prestadorCnpj;
+                        result.method = "Padrão Ji-Paraná - CNPJs por formato específico";
+                        debugInfo.push(`Tomador identificado: ${tomadorCnpj}`);
+                        debugInfo.push(`Prestador identificado: ${prestadorCnpj}`);
+                        
+                        // Determinar filial baseada no CNPJ do tomador
+                        const cnpjNormalized = normalizeCnpjCpf(tomadorCnpj);
+                        if (cnpjNormalized === '02457533000122') {
+                            result.filial = 'Filial 1';
+                        } else if (cnpjNormalized === '02457533000203') {
+                            result.filial = 'Filial 2';
+                        }
+                        
+                        return true;
+                    } else if (tomadorCnpj && !prestadorCnpj) {
+                        // Apenas tomador encontrado
+                        result.cnpjTomador = tomadorCnpj;
+                        result.method = "Padrão Ji-Paraná - Apenas Tomador identificado";
+                        debugInfo.push(`Tomador identificado: ${tomadorCnpj}`);
+                        
+                        // Determinar filial
+                        const cnpjNormalized = normalizeCnpjCpf(tomadorCnpj);
+                        if (cnpjNormalized === '02457533000122') {
+                            result.filial = 'Filial 1';
+                        } else if (cnpjNormalized === '02457533000203') {
+                            result.filial = 'Filial 2';
+                        }
+                        
+                        return true;
+                    }
+                } else if (uniqueCnpjs.length === 1) {
+                    // Apenas um CNPJ encontrado - verificar se é tomador
+                    const cnpjNormalized = normalizeCnpjCpf(uniqueCnpjs[0]);
+                    if (cnpjNormalized === '02457533000122' || cnpjNormalized === '02457533000203') {
+                        result.cnpjTomador = uniqueCnpjs[0];
+                        result.method = "Padrão Ji-Paraná - Apenas Tomador identificado";
+                        debugInfo.push(`Tomador identificado: ${uniqueCnpjs[0]}`);
+                        
+                        // Determinar filial
+                        if (cnpjNormalized === '02457533000122') {
+                            result.filial = 'Filial 1';
+                        } else if (cnpjNormalized === '02457533000203') {
+                            result.filial = 'Filial 2';
+                        }
+                        
+                        return true;
+                    } else {
+                        // É provavelmente o prestador
+                        result.cnpjPrestador = uniqueCnpjs[0];
+                        result.method = "Padrão Ji-Paraná - Apenas Prestador identificado";
+                        debugInfo.push(`Prestador identificado: ${uniqueCnpjs[0]}`);
+                        return true;
+                    }
+                } else {
+                    debugInfo.push('Nenhum CNPJ no formato específico encontrado para Ji-Paraná');
+                }
+            }
+            
+            return false;
+        }
+
         // Função para determinar a filial baseada no CNPJ do tomador - MELHORADA
         function determinarFilial(cnpjTomador, cnpjPrestador, fileName) {
             // Primeiro, tentar pelo CNPJ do tomador
@@ -133,6 +243,16 @@
                     }
                 } else if (fileNameLower.includes('curitiba')) {
                     // Para Curitiba, tentar identificar pelo CNPJ do tomador
+                    if (cnpjTomador) {
+                        const cnpjTomadorNormalized = normalizeCnpjCpf(cnpjTomador);
+                        if (cnpjTomadorNormalized === '02457533000122') {
+                            return 'Filial 1';
+                        } else if (cnpjTomadorNormalized === '02457533000203') {
+                            return 'Filial 2';
+                        }
+                    }
+                } else if (fileNameLower.includes('ji-paraná') || fileNameLower.includes('ji-parana')) {
+                    // Para Ji-Paraná, tentar identificar pelo CNPJ do tomador
                     if (cnpjTomador) {
                         const cnpjTomadorNormalized = normalizeCnpjCpf(cnpjTomador);
                         if (cnpjTomadorNormalized === '02457533000122') {
@@ -1026,7 +1146,7 @@
                 });
             }
 
-            // Extrair dados de NFS-e com múltiplas estratégias - ATUALIZADA para Barueri e Curitiba
+            // Extrair dados de NFS-e com múltiplas estratégias - ATUALIZADA para Ji-Paraná
             function extractNFSEDataAdvanced(text, fileName) {
                 const debugInfo = [];
                 const result = {
@@ -1038,13 +1158,21 @@
                     cnpjTomador: null,
                     filial: '???',
                     method: "Não identificado",
-                    debugInfo: ""
+                    debugInfo: "",
+                    fileName: fileName // Adicionar nome do arquivo ao resultado
                 };
+
+                // === NOVO: PRIMEIRO - Verificar se é Ji-Paraná e aplicar lógica específica ===
+                const isJiparanaProcessed = processarJiparana(text, result, debugInfo);
+                if (isJiparanaProcessed) {
+                    // Se processou como Ji-Paraná, continuar com extração de outros campos
+                    debugInfo.push('Processamento Ji-Paraná concluído, buscando outros campos...');
+                }
 
                 // PRIMEIRO: Extrair número da nota (com tratamento especial para Joinville)
                 result.numero = extractAndNormalizeNotaNumber(text);
                 if (result.numero) {
-                    result.method = "Extração de número com tratamento de série";
+                    result.method = result.method !== "Não identificado" ? result.method : "Extração de número com tratamento de série";
                     debugInfo.push(`Número extraído: ${result.numero}`);
                 }
 
@@ -1227,7 +1355,7 @@
 
                 // Adicionar informações de debug
                 if (config.debugMode) {
-                    result.debugInfo = `Arquivo: ${fileName}\nEstratégias aplicadas:\n${debugInfo.join('\n')}\n\nTexto extraído (primeiros 1000 caracteres):\n${text.substring(0, 1000)}...`;
+                    result.debugInfo = `Arquivo: ${fileName}\nEstratégias aplicadas:\n${debugInfo.join('\n')}\n\nTexto extraído (primeiros 3000 caracteres):\n${text.substring(0, 3000)}...`;
                 }
 
                 return result;
