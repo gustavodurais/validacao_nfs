@@ -1,421 +1,454 @@
- :root {
-            --primary-color: #2c3e50;
-            --secondary-color: #3498db;
-            --accent-color: #e74c3c;
-            --light-color: #ecf0f1;
-            --dark-color: #34495e;
-            --success-color: #27ae60;
-            --warning-color: #f39c12;
-        }
+:root {
+    --primary-color: #2c3e50;
+    --secondary-color: #3498db;
+    --accent-color: #e74c3c;
+    --light-color: #ecf0f1;
+    --dark-color: #34495e;
+    --success-color: #27ae60;
+    --warning-color: #f39c12;
+}
 
-        body {
-            background-color: #f8f9fa;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: #333;
-        }
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+}
 
-        .navbar {
-            background-color: var(--primary-color);
-        }
+.navbar {
+    background-color: var(--primary-color);
+}
 
-        .header {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            padding: 2rem 0;
-            margin-bottom: 2rem;
-            border-radius: 0 0 10px 10px;
-        }
+.header {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 2rem 0;
+    margin-bottom: 2rem;
+    border-radius: 0 0 10px 10px;
+}
 
-        .card {
-            border: none;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease;
-            margin-bottom: 20px;
-        }
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+    margin-bottom: 20px;
+}
 
-        .card:hover {
-            transform: translateY(-5px);
-        }
+.card:hover {
+    transform: translateY(-5px);
+}
 
-        .card-header {
-            background-color: var(--secondary-color);
-            color: white;
-            border-radius: 10px 10px 0 0 !important;
-            font-weight: bold;
-            padding: 15px 20px;
-        }
+.card-header {
+    background-color: var(--secondary-color);
+    color: white;
+    border-radius: 10px 10px 0 0 !important;
+    font-weight: bold;
+    padding: 15px 20px;
+}
 
-        .btn-primary {
-            background-color: var(--secondary-color);
-            border: none;
-        }
+.btn-primary {
+    background-color: var(--secondary-color);
+    border: none;
+}
 
-        .btn-primary:hover {
-            background-color: var(--primary-color);
-        }
+.btn-primary:hover {
+    background-color: var(--primary-color);
+}
 
-        .upload-area {
-            border: 2px dashed #ccc;
-            border-radius: 10px;
-            padding: 2rem;
-            text-align: center;
-            margin-bottom: 1rem;
-            background-color: #f9f9f9;
-            transition: all 0.3s;
-            min-height: 200px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
+.upload-area {
+    border: 2px dashed #ccc;
+    border-radius: 10px;
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    background-color: #f9f9f9;
+    transition: all 0.3s;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
 
-        .upload-area:hover {
-            border-color: var(--secondary-color);
-            background-color: #edf7ff;
-        }
+.upload-area:hover {
+    border-color: var(--secondary-color);
+    background-color: #edf7ff;
+}
 
-        .upload-icon {
-            font-size: 3rem;
-            color: var(--secondary-color);
-            margin-bottom: 1rem;
-        }
+.upload-icon {
+    font-size: 3rem;
+    color: var(--secondary-color);
+    margin-bottom: 1rem;
+}
 
-        .file-name {
-            word-break: break-all;
-        }
+.file-name {
+    word-break: break-all;
+}
 
-        .progress {
-            height: 10px;
-            margin-bottom: 1rem;
-        }
+.progress {
+    height: 10px;
+    margin-bottom: 1rem;
+}
 
-        .status-badge {
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-        }
+.status-badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
 
-        .status-match {
-            background-color: var(--success-color);
-            color: white;
-        }
+.status-match {
+    background-color: var(--success-color);
+    color: white;
+}
 
-        .status-mismatch {
-            background-color: var(--accent-color);
-            color: white;
-        }
+.status-mismatch {
+    background-color: var(--accent-color);
+    color: white;
+}
 
-        .status-missing {
-            background-color: var(--warning-color);
-            color: white;
-        }
+.status-missing {
+    background-color: var(--warning-color);
+    color: white;
+}
 
-        .detail-view {
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-radius: 5px;
-            margin-top: 20px;
-        }
+.detail-view {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    margin-top: 20px;
+}
 
-        .detail-row {
-            display: flex;
-            margin-bottom: 10px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 10px;
-        }
+.detail-row {
+    display: flex;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
 
-        .detail-label {
-            flex: 1;
-            font-weight: bold;
-            color: var(--dark-color);
-        }
+.detail-label {
+    flex: 1;
+    font-weight: bold;
+    color: var(--dark-color);
+}
 
-        .detail-value {
-            flex: 2;
-        }
+.detail-value {
+    flex: 2;
+}
 
-        .difference {
-            color: var(--accent-color);
-            font-weight: bold;
-        }
+.difference {
+    color: var(--accent-color);
+    font-weight: bold;
+}
 
-        .config-tags {
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-radius: 5px;
-            margin-top: 15px;
-            border: 1px solid #dee2e6;
-        }
+.config-tags {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    margin-top: 15px;
+    border: 1px solid #dee2e6;
+}
 
-        .tag-item {
-            display: flex;
-            align-items: center;
-            margin-bottom: 10px;
-            padding: 8px;
-            background: white;
-            border-radius: 5px;
-            border: 1px solid #ddd;
-        }
+.tag-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 8px;
+    background: white;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+}
 
-        .tag-input {
-            flex: 1;
-            margin-right: 10px;
-        }
+.tag-input {
+    flex: 1;
+    margin-right: 10px;
+}
 
-        .btn-remove-tag {
-            color: #dc3545;
-        }
+.btn-remove-tag {
+    color: #dc3545;
+}
 
-        .instructions {
-            background-color: #e9f7fe;
-            border-left: 4px solid #3498db;
-            padding: 15px;
-            margin-bottom: 20px;
-            border-radius: 4px;
-        }
+.instructions {
+    background-color: #e9f7fe;
+    border-left: 4px solid #3498db;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+}
 
-        .date-format-info {
-            background-color: #fff3cd;
-            border-left: 4px solid #ffc107;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 4px;
-        }
+.date-format-info {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 4px;
+}
 
-        .pdf-warning {
-            background-color: #f8d7da;
-            border-left: 4px solid #dc3545;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 4px;
-        }
+.pdf-warning {
+    background-color: #f8d7da;
+    border-left: 4px solid #dc3545;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 4px;
+}
 
-        .debug-panel {
-            background-color: #f8f9fa;
-            border-left: 4px solid #6c757d;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 4px;
-            max-height: 300px;
-            overflow-y: auto;
-        }
+.debug-panel {
+    background-color: #f8f9fa;
+    border-left: 4px solid #6c757d;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 4px;
+    max-height: 300px;
+    overflow-y: auto;
+}
 
-        .debug-title {
-            cursor: pointer;
-            user-select: none;
-        }
+.debug-title {
+    cursor: pointer;
+    user-select: none;
+}
 
-        .debug-content {
-            display: none;
-            margin-top: 10px;
-        }
+.debug-content {
+    display: none;
+    margin-top: 10px;
+}
 
-        .extraction-method {
-            font-size: 0.8rem;
-            color: #6c757d;
-        }
+.extraction-method {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
 
-        .mei-warning {
-            background-color: #fff3cd;
-            border-left: 4px solid #ffc107;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 4px;
-        }
+.mei-warning {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 4px;
+}
 
-        .mei-highlight {
-            background-color: #fff3cd;
-            padding: 2px 5px;
-            border-radius: 3px;
-            font-weight: bold;
-        }
+.mei-highlight {
+    background-color: #fff3cd;
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-weight: bold;
+}
 
-        .column-mapping-section {
-            background-color: #f0f8ff;
-            border-left: 4px solid #3498db;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 4px;
-        }
+.column-mapping-section {
+    background-color: #f0f8ff;
+    border-left: 4px solid #3498db;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 4px;
+}
 
-        .modal-body .form-group {
-            margin-bottom: 15px;
-        }
+.modal-body .form-group {
+    margin-bottom: 15px;
+}
 
-        .modal-body label {
-            font-weight: 500;
-        }
+.modal-body label {
+    font-weight: 500;
+}
 
-        .filter-buttons {
-            margin-bottom: 15px;
-        }
+.filter-buttons {
+    margin-bottom: 15px;
+}
 
-        .filter-buttons .btn {
-            margin-right: 5px;
-            margin-bottom: 5px;
-        }
+.filter-buttons .btn {
+    margin-right: 5px;
+    margin-bottom: 5px;
+}
 
-        .number-format-info {
-            background-color: #e8f5e9;
-            border-left: 4px solid #4caf50;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 4px;
-        }
+.number-format-info {
+    background-color: #e8f5e9;
+    border-left: 4px solid #4caf50;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 4px;
+}
 
-        .filial-badge {
-            background-color: #6f42c1;
-            color: white;
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-        }
+.filial-badge {
+    background-color: #6f42c1;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
 
-        .joinville-pattern {
-            background-color: #e8f4fd;
-            border-left: 4px solid #2196F3;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 4px;
-        }
+.joinville-pattern {
+    background-color: #e8f4fd;
+    border-left: 4px solid #2196F3;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 4px;
+}
 
-        .municipio-pattern {
-            background-color: #fff3e0;
-            border-left: 4px solid #ff9800;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 4px;
-        }
+.municipio-pattern {
+    background-color: #fff3e0;
+    border-left: 4px solid #ff9800;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 4px;
+}
 
-        /* Sidebar Styles */
-        .sidebar {
-            position: fixed;
-            top: 0;
-            left: -400px;
-            width: 380px;
-            height: 100vh;
-            background-color: white;
-            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
-            z-index: 1050;
-            transition: left 0.3s ease;
-            overflow-y: auto;
-        }
+.impostos-section {
+    background-color: #e8f5e9;
+    border-left: 4px solid #4caf50;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 4px;
+}
 
-        .sidebar.open {
-            left: 0;
-        }
+/* Impostos styles */
+.imposto-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    padding: 3px 0;
+    border-bottom: 1px solid #eee;
+}
 
-        .sidebar-header {
-            background-color: var(--primary-color);
-            color: white;
-            padding: 1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
+.imposto-label {
+    font-weight: bold;
+    flex: 1;
+}
 
-        .sidebar-header h5 {
-            margin: 0;
-            flex: 1;
-        }
+.imposto-value {
+    flex: 1;
+    text-align: right;
+}
 
-        .sidebar-content {
-            padding: 1rem;
-        }
+.imposto-difference {
+    flex: 1;
+    text-align: right;
+    font-weight: bold;
+}
 
-        .sidebar-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
-            z-index: 1040;
-            display: none;
-        }
+/* Sidebar Styles */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: -400px;
+    width: 380px;
+    height: 100vh;
+    background-color: white;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    z-index: 1050;
+    transition: left 0.3s ease;
+    overflow-y: auto;
+}
 
-        .sidebar-overlay.show {
-            display: block;
-        }
+.sidebar.open {
+    left: 0;
+}
 
-        /* Ajustar o conteúdo quando a sidebar estiver aberta */
-        body.sidebar-open {
-            overflow: hidden;
-        }
+.sidebar-header {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
 
-        /* Melhorar a aparência das seções na sidebar */
-        .sidebar .instructions,
-        .sidebar .date-format-info,
-        .sidebar .number-format-info,
-        .sidebar .joinville-pattern,
-        .sidebar .municipio-pattern,
-        .sidebar .impostos-section,
-        .sidebar .export-section,
-        .sidebar .mei-warning,
-        .sidebar .pdf-warning {
-            margin-bottom: 1.5rem;
-            padding: 1rem;
-            border-radius: 5px;
-        }
+.sidebar-header h5 {
+    margin: 0;
+    flex: 1;
+}
 
-        .sidebar h6 {
-            font-size: 0.9rem;
-            font-weight: bold;
-            margin-bottom: 0.5rem;
-            color: var(--primary-color);
-        }
+.sidebar-content {
+    padding: 1rem;
+}
 
-        .sidebar p {
-            font-size: 0.85rem;
-            margin-bottom: 0.5rem;
-        }
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1040;
+    display: none;
+}
 
-        .sidebar ul {
-            padding-left: 1rem;
-            margin-bottom: 0.5rem;
-        }
+.sidebar-overlay.show {
+    display: block;
+}
 
-        .sidebar li {
-            font-size: 0.8rem;
-            margin-bottom: 0.25rem;
-        }
+/* Ajustar o conteúdo quando a sidebar estiver aberta */
+body.sidebar-open {
+    overflow: hidden;
+}
 
-        /* Remover as seções originais do conteúdo principal */
-        .instructions,
-        .date-format-info,
-        .number-format-info,
-        .joinville-pattern,
-        .municipio-pattern,
-        .impostos-section,
-        .export-section,
-        .mei-warning,
-        .pdf-warning {
-            display: none;
-        }
+/* Melhorar a aparência das seções na sidebar */
+.sidebar .instructions,
+.sidebar .date-format-info,
+.sidebar .number-format-info,
+.sidebar .joinville-pattern,
+.sidebar .municipio-pattern,
+.sidebar .impostos-section,
+.sidebar .export-section,
+.sidebar .mei-warning,
+.sidebar .pdf-warning {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border-radius: 5px;
+}
 
-        /* Garante que as seções dentro da sidebar fiquem visíveis */
-        .sidebar .instructions,
-        .sidebar .date-format-info,
-        .sidebar .number-format-info,
-        .sidebar .joinville-pattern,
-        .sidebar .municipio-pattern,
-        .sidebar .impostos-section,
-        .sidebar .export-section,
-        .sidebar .mei-warning,
-        .sidebar .pdf-warning {
-            display: block !important;
-        }
+.sidebar h6 {
+    font-size: 0.9rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    color: var(--primary-color);
+}
 
-        .municipio-badge {
-            background-color: #17a2b8;
-            color: white;
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-        }
+.sidebar p {
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+}
+
+.sidebar ul {
+    padding-left: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.sidebar li {
+    font-size: 0.8rem;
+    margin-bottom: 0.25rem;
+}
+
+/* Remover as seções originais do conteúdo principal */
+.instructions,
+.date-format-info,
+.number-format-info,
+.joinville-pattern,
+.municipio-pattern,
+.impostos-section,
+.export-section,
+.mei-warning,
+.pdf-warning {
+    display: none;
+}
+
+/* Garante que as seções dentro da sidebar fiquem visíveis */
+.sidebar .instructions,
+.sidebar .date-format-info,
+.sidebar .number-format-info,
+.sidebar .joinville-pattern,
+.sidebar .municipio-pattern,
+.sidebar .impostos-section,
+.sidebar .export-section,
+.sidebar .mei-warning,
+.sidebar .pdf-warning {
+    display: block !important;
+}
+
+.municipio-badge {
+    background-color: #17a2b8;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}

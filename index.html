@@ -62,6 +62,16 @@
                 </ul>
             </div>
 
+            <div class="impostos-section">
+                <h6><i class="fas fa-receipt me-2"></i>Conferência de Impostos</h6>
+                <p>O sistema compara automaticamente os valores de retenção de impostos:</p>
+                <ul>
+                    <li>INSS, PIS, COFINS, CSLL, ISS, IR</li>
+                    <li>Valida tanto em XMLs quanto em PDFs</li>
+                    <li>Compara com os valores da planilha de controle</li>
+                </ul>
+            </div>
+
             <div class="joinville-pattern">
                 <h6><i class="fas fa-city me-2"></i>Padrão Joinville</h6>
                 <p>Para notas fiscais de Joinville, o sistema utiliza métodos específicos de extração:</p>
@@ -80,14 +90,7 @@
                     <li><strong>Barueri:</strong> Valor líquido após "VALOR TOTAL DA NOTA"</li>
                     <li><strong>Curitiba:</strong> Valor líquido após "VALOR TOTAL DO SERVIÇO:"</li>
                     <li><strong>Joinville:</strong> Padrões específicos</li>
-                </ul>
-            </div>
-
-            <div class="impostos-section">
-                <h6><i class="fas fa-receipt me-2"></i>Conferência de Impostos</h6>
-                <p>O sistema compara automaticamente os valores de retenção de impostos:</p>
-                <ul>
-                    <li>INSS, PIS, COFINS, CSLL, ISS, IR</li>
+                    <li><strong>Ji-Paraná:</strong> Lógica específica para CNPJs</li>
                 </ul>
             </div>
 
@@ -553,49 +556,49 @@
                 <div class="modal-body">
                     <p>Selecione qual coluna da sua planilha corresponde a cada campo necessário para a comparação:</p>
 
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <label for="numeroColumn">Coluna do Número da NFS-e:</label>
                         <select class="form-control" id="numeroColumn">
                             <option value="">Selecione a coluna</option>
                         </select>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <label for="cnpjColumn">Coluna do CNPJ do Prestador:</label>
                         <select class="form-control" id="cnpjColumn">
                             <option value="">Selecione a coluna</option>
                         </select>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <label for="valorColumn">Coluna do Valor Líquido:</label>
                         <select class="form-control" id="valorColumn">
                             <option value="">Selecione a coluna</option>
                         </select>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <label for="dataColumn">Coluna da Data de Emissão:</label>
                         <select class="form-control" id="dataColumn">
                             <option value="">Selecione a coluna</option>
                         </select>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <label for="dataEntradaColumn">Coluna da Data de Entrada (Lançamento):</label>
                         <select class="form-control" id="dataEntradaColumn">
                             <option value="">Selecione a coluna</option>
                         </select>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <label for="codigoColumn">Coluna do Código de Verificação:</label>
                         <select class="form-control" id="codigoColumn">
                             <option value="">Selecione a coluna</option>
                         </select>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <label for="filialColumn">Coluna da Filial:</label>
                         <select class="form-control" id="filialColumn">
                             <option value="">Selecione a coluna</option>
@@ -603,42 +606,44 @@
                     </div>
 
                     <!-- Colunas para Impostos -->
-                    <div class="form-group">
+                    <h6 class="mt-4 mb-3">Colunas para Impostos</h6>
+
+                    <div class="form-group mb-3">
                         <label for="inssColumn">Coluna do INSS:</label>
                         <select class="form-control" id="inssColumn">
                             <option value="">Selecione a coluna</option>
                         </select>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <label for="pisColumn">Coluna do PIS:</label>
                         <select class="form-control" id="pisColumn">
                             <option value="">Selecione a coluna</option>
                         </select>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <label for="cofinsColumn">Coluna do COFINS:</label>
                         <select class="form-control" id="cofinsColumn">
                             <option value="">Selecione a coluna</option>
                         </select>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <label for="csllColumn">Coluna do CSLL:</label>
                         <select class="form-control" id="csllColumn">
                             <option value="">Selecione a coluna</option>
                         </select>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <label for="issColumn">Coluna do ISS:</label>
                         <select class="form-control" id="issColumn">
                             <option value="">Selecione a coluna</option>
                         </select>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <label for="irColumn">Coluna do IR:</label>
                         <select class="form-control" id="irColumn">
                             <option value="">Selecione a coluna</option>
