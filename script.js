@@ -6,8 +6,15 @@ function toggleDebug() {
     debugContent.style.display = debugContent.style.display === 'none' ? 'block' : 'none';
 }
 
+// === CONFIGURAÇÃO: CNPJs da sua empresa (tomadora dos serviços) ===
+// Substitua pelos CNPJs (somente números) da matriz e da filial da sua empresa.
+// Os valores abaixo são fictícios, apenas para demonstração.
+const CNPJ_FILIAL_1 = '11222333000181';
+const CNPJ_FILIAL_2 = '11222333000262';
+const formatarCnpj = (c) => c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+
 // CNPJs de tomador que devem ser ignorados
-const TOMADOR_CNPJS = ['02457533000122', '02457533000203'];
+const TOMADOR_CNPJS = [CNPJ_FILIAL_1, CNPJ_FILIAL_2];
 
 // === MODIFICADO: Padrões prioritários para Código de Verificação (mais específicos) ===
 const codigoVerificacaoPriorityPatterns = [
@@ -176,7 +183,7 @@ function processarJiparana(text, result, debugInfo) {
             for (const cnpj of uniqueCnpjs) {
                 const cnpjNormalized = normalizeCnpjCpf(cnpj);
                 
-                if (cnpjNormalized === '02457533000122' || cnpjNormalized === '02457533000203') {
+                if (cnpjNormalized === CNPJ_FILIAL_1 || cnpjNormalized === CNPJ_FILIAL_2) {
                     tomadorCnpj = cnpj;
                 } else {
                     prestadorCnpj = cnpj;
@@ -193,9 +200,9 @@ function processarJiparana(text, result, debugInfo) {
                 
                 // Determinar filial baseada no CNPJ do tomador
                 const cnpjNormalized = normalizeCnpjCpf(tomadorCnpj);
-                if (cnpjNormalized === '02457533000122') {
+                if (cnpjNormalized === CNPJ_FILIAL_1) {
                     result.filial = 'Filial 1';
-                } else if (cnpjNormalized === '02457533000203') {
+                } else if (cnpjNormalized === CNPJ_FILIAL_2) {
                     result.filial = 'Filial 2';
                 }
                 
@@ -208,9 +215,9 @@ function processarJiparana(text, result, debugInfo) {
                 
                 // Determinar filial
                 const cnpjNormalized = normalizeCnpjCpf(tomadorCnpj);
-                if (cnpjNormalized === '02457533000122') {
+                if (cnpjNormalized === CNPJ_FILIAL_1) {
                     result.filial = 'Filial 1';
-                } else if (cnpjNormalized === '02457533000203') {
+                } else if (cnpjNormalized === CNPJ_FILIAL_2) {
                     result.filial = 'Filial 2';
                 }
                 
@@ -219,15 +226,15 @@ function processarJiparana(text, result, debugInfo) {
         } else if (uniqueCnpjs.length === 1) {
             // Apenas um CNPJ encontrado - verificar se é tomador
             const cnpjNormalized = normalizeCnpjCpf(uniqueCnpjs[0]);
-            if (cnpjNormalized === '02457533000122' || cnpjNormalized === '02457533000203') {
+            if (cnpjNormalized === CNPJ_FILIAL_1 || cnpjNormalized === CNPJ_FILIAL_2) {
                 result.cnpjTomador = uniqueCnpjs[0];
                 result.method = "Padrão Ji-Paraná - Apenas Tomador identificado";
                 debugInfo.push(`Tomador identificado: ${uniqueCnpjs[0]}`);
                 
                 // Determinar filial
-                if (cnpjNormalized === '02457533000122') {
+                if (cnpjNormalized === CNPJ_FILIAL_1) {
                     result.filial = 'Filial 1';
-                } else if (cnpjNormalized === '02457533000203') {
+                } else if (cnpjNormalized === CNPJ_FILIAL_2) {
                     result.filial = 'Filial 2';
                 }
                 
@@ -253,9 +260,9 @@ function determinarFilial(cnpjTomador, cnpjPrestador, fileName) {
     if (cnpjTomador) {
         const cnpjTomadorNormalized = normalizeCnpjCpf(cnpjTomador);
 
-        if (cnpjTomadorNormalized === '02457533000122') {
+        if (cnpjTomadorNormalized === CNPJ_FILIAL_1) {
             return 'Filial 1';
-        } else if (cnpjTomadorNormalized === '02457533000203') {
+        } else if (cnpjTomadorNormalized === CNPJ_FILIAL_2) {
             return 'Filial 2';
         }
     }
@@ -265,9 +272,9 @@ function determinarFilial(cnpjTomador, cnpjPrestador, fileName) {
         const cnpjPrestadorNormalized = normalizeCnpjCpf(cnpjPrestador);
 
         // Verificar se o CNPJ do prestador é na verdade um CNPJ de tomador
-        if (cnpjPrestadorNormalized === '02457533000122') {
+        if (cnpjPrestadorNormalized === CNPJ_FILIAL_1) {
             return 'Filial 1';
-        } else if (cnpjPrestadorNormalized === '02457533000203') {
+        } else if (cnpjPrestadorNormalized === CNPJ_FILIAL_2) {
             return 'Filial 2';
         }
     }
@@ -283,9 +290,9 @@ function determinarFilial(cnpjTomador, cnpjPrestador, fileName) {
             // Para Joinville, tentar identificar pelo CNPJ do tomador que já foi extraído
             if (cnpjTomador) {
                 const cnpjTomadorNormalized = normalizeCnpjCpf(cnpjTomador);
-                if (cnpjTomadorNormalized === '02457533000122') {
+                if (cnpjTomadorNormalized === CNPJ_FILIAL_1) {
                     return 'Filial 1';
-                } else if (cnpjTomadorNormalized === '02457533000203') {
+                } else if (cnpjTomadorNormalized === CNPJ_FILIAL_2) {
                     return 'Filial 2';
                 }
             }
@@ -293,9 +300,9 @@ function determinarFilial(cnpjTomador, cnpjPrestador, fileName) {
             // Para Barueri, tentar identificar pelo CNPJ do tomador
             if (cnpjTomador) {
                 const cnpjTomadorNormalized = normalizeCnpjCpf(cnpjTomador);
-                if (cnpjTomadorNormalized === '02457533000122') {
+                if (cnpjTomadorNormalized === CNPJ_FILIAL_1) {
                     return 'Filial 1';
-                } else if (cnpjTomadorNormalized === '02457533000203') {
+                } else if (cnpjTomadorNormalized === CNPJ_FILIAL_2) {
                     return 'Filial 2';
                 }
             }
@@ -303,9 +310,9 @@ function determinarFilial(cnpjTomador, cnpjPrestador, fileName) {
             // Para Curitiba, tentar identificar pelo CNPJ do tomador
             if (cnpjTomador) {
                 const cnpjTomadorNormalized = normalizeCnpjCpf(cnpjTomador);
-                if (cnpjTomadorNormalized === '02457533000122') {
+                if (cnpjTomadorNormalized === CNPJ_FILIAL_1) {
                     return 'Filial 1';
-                } else if (cnpjTomadorNormalized === '02457533000203') {
+                } else if (cnpjTomadorNormalized === CNPJ_FILIAL_2) {
                     return 'Filial 2';
                 }
             }
@@ -313,9 +320,9 @@ function determinarFilial(cnpjTomador, cnpjPrestador, fileName) {
             // Para Ji-Paraná, tentar identificar pelo CNPJ do tomador
             if (cnpjTomador) {
                 const cnpjTomadorNormalized = normalizeCnpjCpf(cnpjTomador);
-                if (cnpjTomadorNormalized === '02457533000122') {
+                if (cnpjTomadorNormalized === CNPJ_FILIAL_1) {
                     return 'Filial 1';
-                } else if (cnpjTomadorNormalized === '02457533000203') {
+                } else if (cnpjTomadorNormalized === CNPJ_FILIAL_2) {
                     return 'Filial 2';
                 }
             }
@@ -1137,11 +1144,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     let filial = '???';
 
                     // Verificar se o CNPJ da Filial 1 está em qualquer lugar do XML
-                    if (rawXmlText.includes('02457533000122') || rawXmlText.includes('02.457.533/0001-22')) {
+                    if (rawXmlText.includes(CNPJ_FILIAL_1) || rawXmlText.includes(formatarCnpj(CNPJ_FILIAL_1))) {
                         filial = 'Filial 1';
                     }
                     // Verificar se o CNPJ da Filial 2 está em qualquer lugar do XML  
-                    else if (rawXmlText.includes('02457533000203') || rawXmlText.includes('02.457.533/0002-03')) {
+                    else if (rawXmlText.includes(CNPJ_FILIAL_2) || rawXmlText.includes(formatarCnpj(CNPJ_FILIAL_2))) {
                         filial = 'Filial 2';
                     }
                     // Se não encontrou pelos CNPJs no texto, usar a lógica anterior como fallback
